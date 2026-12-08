@@ -178,14 +178,16 @@ function getRegisterMethod(
 // ── Extractors ───────────────────────────────────────────────────────────────
 
 /**
- * Extract models from a top-level static array. Recognizes both `MODELS`
- * (static providers) and `FALLBACK_MODELS` (dynamic-discovery providers,
- * which register the live list at runtime but keep a static snapshot for
- * docs/fallback). `MODELS` takes precedence when both exist.
+ * Extract every top-level static model catalog, keyed by the array's name.
+ * A catalog is any top-level `const NAME = [ { id, ... }, ... ]` whose
+ * elements are object literals carrying an `id`. Known names:
+ *   - `MODELS`          — static providers
+ *   - `FALLBACK_MODELS` — dynamic-discovery providers (live list at runtime,
+ *                         static snapshot for docs/fallback)
+ *   - `PLAN_MODELS`     — a second channel's catalog in multi-provider files
  */
-function extractModelsArray(sourceFile: ts.SourceFile): ModelInfo[] {
+function extractModelsArrays(sourceFile: ts.SourceFile): Record<string, ModelInfo[]> {
   const byName: Record<string, ModelInfo[]> = {};
-  const NAMES = ["MODELS", "FALLBACK_MODELS"];
 
   for (const stmt of sourceFile.statements) {
     if (!ts.isVariableStatement(stmt)) continue;
@@ -193,7 +195,6 @@ function extractModelsArray(sourceFile: ts.SourceFile): ModelInfo[] {
     for (const decl of stmt.declarationList.declarations) {
       if (
         !ts.isIdentifier(decl.name) ||
-        !NAMES.includes(decl.name.text) ||
         !decl.initializer ||
         !ts.isArrayLiteralExpression(decl.initializer)
       ) {
@@ -206,11 +207,79 @@ function extractModelsArray(sourceFile: ts.SourceFile): ModelInfo[] {
           if (model) collected.push(model);
         }
       }
-      byName[decl.name.text] = collected;
+      if (collected.length > 0) byName[decl.name.text] = collected;
     }
   }
 
-  return byName.MODELS ?? byName.FALLBACK_MODELS ?? [];
+  return byName;
+}
+
+/**
+ * Resolve catalogs built from an id list, e.g.
+ *
+ *   const PLAN_MODEL_IDS = ["step-5", "step-router-v1"];
+ *   const PLAN_MODELS = PLAN_MODEL_IDS.flatMap((id) => SHARED.get(id));
+ *
+ * The entries themselves are plain literals elsewhere (one catalog entry per
+ * model, reused by several channels), so ids are looked up across every
+ * extracted catalog and the results are recorded under the derived name.
+ */
+function addDerivedCatalogs(
+  sourceFile: ts.SourceFile,
+  arrays: Record<string, ModelInfo[]>,
+): void {
+  const idLists: Record<string, string[]> = {};
+  for (const stmt of sourceFile.statements) {
+    if (!ts.isVariableStatement(stmt)) continue;
+    for (const decl of stmt.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name) || !decl.initializer) continue;
+      if (!ts.isArrayLiteralExpression(decl.initializer)) continue;
+      const ids = decl.initializer.elements
+        .map((el) => getStringLiteral(el))
+        .filter((v): v is string => v !== undefined);
+      if (ids.length > 0 && ids.length === decl.initializer.elements.length) {
+        idLists[decl.name.text] = ids;
+      }
+    }
+  }
+  if (Object.keys(idLists).length === 0) return;
+
+  const byId = new Map<string, ModelInfo>();
+  for (const models of Object.values(arrays)) {
+    for (const m of models) if (!byId.has(m.id)) byId.set(m.id, m);
+  }
+
+  for (const stmt of sourceFile.statements) {
+    if (!ts.isVariableStatement(stmt)) continue;
+    for (const decl of stmt.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name) || !decl.initializer) continue;
+      if (!ts.isCallExpression(decl.initializer)) continue;
+      const callee = decl.initializer.expression;
+      if (
+        !ts.isPropertyAccessExpression(callee) ||
+        (callee.name.text !== "flatMap" && callee.name.text !== "map")
+      ) {
+        continue;
+      }
+      if (!ts.isIdentifier(callee.expression)) continue;
+      const ids = idLists[callee.expression.text];
+      if (!ids) continue;
+      const resolved = ids
+        .map((id) => byId.get(id))
+        .filter((m): m is ModelInfo => m !== undefined);
+      if (resolved.length > 0 && !arrays[decl.name.text]) {
+        arrays[decl.name.text] = resolved;
+      }
+    }
+  }
+}
+
+/**
+ * Default catalog for a provider registered with a literal id: `MODELS` for
+ * static providers, else the `FALLBACK_MODELS` snapshot.
+ */
+function defaultModels(arrays: Record<string, ModelInfo[]>): ModelInfo[] {
+  return arrays.MODELS ?? arrays.FALLBACK_MODELS ?? [];
 }
 
 function extractModelInfo(obj: ts.ObjectLiteralExpression): ModelInfo | undefined {
@@ -225,6 +294,51 @@ function extractModelInfo(obj: ts.ObjectLiteralExpression): ModelInfo | undefine
     contextWindow: getNumProp(obj, "contextWindow") ?? 0,
     maxTokens: getNumProp(obj, "maxTokens") ?? 0,
   };
+}
+
+/**
+ * Extract providers from a channel-spec table — the pattern multi-provider
+ * files use when `pi.registerProvider()` is called with a variable id:
+ *
+ *   const CHANNELS = [
+ *     { id: "stepfun", label: "StepFun", catalog: FALLBACK_MODELS, ... },
+ *     { id: "stepfun-plan", label: "Step Plan", catalog: PLAN_MODELS, ... },
+ *   ];
+ *
+ * A channel entry is any object literal with an `id` plus a `catalog` naming
+ * one of the top-level arrays. This keeps provider docs accurate without
+ * forcing literal ids into the registration call.
+ */
+function extractChannels(
+  sourceFile: ts.SourceFile,
+  arrays: Record<string, ModelInfo[]>,
+): ProviderInfo[] {
+  const out: ProviderInfo[] = [];
+
+  for (const stmt of sourceFile.statements) {
+    if (!ts.isVariableStatement(stmt)) continue;
+
+    for (const decl of stmt.declarationList.declarations) {
+      if (!decl.initializer || !ts.isArrayLiteralExpression(decl.initializer)) continue;
+
+      for (const el of decl.initializer.elements) {
+        if (!ts.isObjectLiteralExpression(el)) continue;
+        const id = getStringProp(el, "id");
+        const catalogExpr = getObjectProperty(el, "catalog");
+        const catalogName =
+          catalogExpr && ts.isIdentifier(catalogExpr) ? catalogExpr.text : undefined;
+        const models = catalogName ? arrays[catalogName] : undefined;
+        if (!id || !models) continue;
+        out.push({
+          id,
+          name: getStringProp(el, "label") ?? getStringProp(el, "name") ?? id,
+          models,
+        });
+      }
+    }
+  }
+
+  return out;
 }
 
 /** Extract provider info from pi.registerProvider("id", { ... }) */
@@ -340,8 +454,13 @@ function parseExtension(extDir: string): ExtensionInfo | undefined {
     flags: [],
   };
 
-  // Pre-extract the MODELS array (used by providers)
-  const modelsArray = extractModelsArray(sourceFile);
+  // Pre-extract the static catalogs (used by providers)
+  const modelsArrays = extractModelsArrays(sourceFile);
+  addDerivedCatalogs(sourceFile, modelsArrays);
+  const modelsArray = defaultModels(modelsArrays);
+  // Multi-channel files register with a variable id; their providers come
+  // from the channel-spec table instead (resolved lazily, once).
+  let channelProviders: ProviderInfo[] | undefined;
 
   // Walk the AST looking for pi.registerXxx() calls
   function visit(node: ts.Node) {
@@ -354,11 +473,19 @@ function parseExtension(extDir: string): ExtensionInfo | undefined {
             // times (cache path, live path, background refresh). Keep only
             // the first occurrence per provider id so the catalog is stable.
             const provider = extractProvider(node, modelsArray);
-            if (
-              provider &&
-              !info.providers.some((p) => p.id === provider.id)
-            ) {
-              info.providers.push(provider);
+            if (provider) {
+              if (!info.providers.some((p) => p.id === provider.id)) {
+                info.providers.push(provider);
+              }
+              break;
+            }
+            // Variable id: a multi-channel file. One call site registers
+            // every channel in the table, so add all of them, in order.
+            channelProviders ??= extractChannels(sourceFile, modelsArrays);
+            for (const spec of channelProviders) {
+              if (!info.providers.some((p) => p.id === spec.id)) {
+                info.providers.push(spec);
+              }
             }
             break;
           }
