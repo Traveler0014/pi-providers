@@ -12,7 +12,7 @@ Collection of pi extensions
 | [cloudflare-openrouter-provider](./cloudflare-openrouter-provider) | `cloudflare-openrouter` | — | — |
 | [dashscope-provider](./dashscope-provider) | `dashscope` | — | — |
 | [kimi-provider](./kimi-provider) | `kimi` | — | — |
-| [stepfun-provider](./stepfun-provider) | `stepfun` | — | — |
+| [stepfun-provider](./stepfun-provider) | `stepfun`, `stepfun-plan` | — | — |
 | [zhipu-provider](./zhipu-provider) | `zhipu` | — | — |
 
 ### [cloudflare-openrouter-provider](./cloudflare-openrouter-provider)
@@ -77,7 +77,7 @@ Collection of pi extensions
 
 ### [stepfun-provider](./stepfun-provider)
 
-[StepFun (阶跃星辰)](https://platform.stepfun.com/) provider for pi — Step 5 / Step 5 Preview / Step 3.7 Flash / Step 3.5 Flash models via the OpenAI-compatible Chat Completions API, with runtime model discovery.
+[StepFun (阶跃星辰)](https://platform.stepfun.com/) provider for pi — Step 5 / Step 5 Preview / Step 3.7 Flash / Step 3.5 Flash models via the OpenAI-compatible Chat Completions API, on both the pay-as-you-go and the Step Plan subscription channels, with runtime model discovery.
 
 **Provider:** StepFun (阶跃星辰) (`stepfun`)
 
@@ -93,7 +93,23 @@ Collection of pi extensions
 | `step-3.5-flash-2603` | 262K | 33K | ✗ | ✓ |
 | `step-1o-turbo-vision` | 32K | 8K | ✓ | ✗ |
 | `step-gui` | 262K | 33K | ✓ | ✓ |
-| `step-router-v1` | 262K | 33K | ✗ | ✓ |
+| `step-router-v1` | 262K | 64K | ✗ | ✓ |
+
+</details>
+
+**Provider:** StepFun Step Plan (阶跃星辰套餐) (`stepfun-plan`)
+
+<details>
+<summary>Models (6)</summary>
+
+| Model | Context | Max Output | Image | Reasoning |
+|-------|---------|------------|-------|-----------|
+| `step-5` | 1.02M | 64K | ✓ | ✓ |
+| `step-5-preview` | 1.02M | 64K | ✓ | ✓ |
+| `step-3.7-flash` | 262K | 33K | ✓ | ✓ |
+| `step-3.5-flash-2603` | 262K | 33K | ✗ | ✓ |
+| `step-3.5-flash` | 262K | 33K | ✗ | ✓ |
+| `step-router-v1` | 262K | 64K | ✗ | ✓ |
 
 </details>
 
