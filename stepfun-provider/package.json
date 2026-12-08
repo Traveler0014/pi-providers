@@ -1,6 +1,6 @@
 {
   "name": "stepfun-provider",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "StepFun (阶跃星辰) provider extension for pi - Step 5 / 5 Preview / 3.7 Flash / 3.5 Flash via the OpenAI-compatible Chat Completions API, on both the pay-as-you-go and Step Plan channels, with runtime model discovery",
   "keywords": [
     "pi-package",
