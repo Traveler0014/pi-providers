@@ -1,0 +1,25 @@
+{
+  "name": "stepfun-provider",
+  "version": "1.0.0",
+  "description": "StepFun (阶跃星辰) provider extension for pi - Step 5 / 5 Preview / 3.7 Flash / 3.5 Flash via the OpenAI-compatible Chat Completions API, with runtime model discovery",
+  "keywords": [
+    "pi-package",
+    "pi-provider",
+    "stepfun",
+    "step",
+    "step-5",
+    "step-3.7-flash",
+    "阶跃星辰"
+  ],
+  "author": "",
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-ai": "*"
+  }
+}

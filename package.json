@@ -17,7 +17,8 @@
       "dashscope-provider",
       "cloudflare-openrouter-provider",
       "zhipu-provider",
-      "kimi-provider"
+      "kimi-provider",
+      "stepfun-provider"
     ]
   },
   "devDependencies": {

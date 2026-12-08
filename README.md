@@ -12,6 +12,7 @@ Collection of pi extensions
 | [cloudflare-openrouter-provider](./cloudflare-openrouter-provider) | `cloudflare-openrouter` | — | — |
 | [dashscope-provider](./dashscope-provider) | `dashscope` | — | — |
 | [kimi-provider](./kimi-provider) | `kimi` | — | — |
+| [stepfun-provider](./stepfun-provider) | `stepfun` | — | — |
 | [zhipu-provider](./zhipu-provider) | `zhipu` | — | — |
 
 ### [cloudflare-openrouter-provider](./cloudflare-openrouter-provider)
@@ -71,6 +72,30 @@ Collection of pi extensions
 [Kimi (Moonshot AI / 月之暗面)](https://platform.kimi.com/) provider for pi — Kimi K3 / K2.7 Code / K2.6 models via the OpenAI-compatible API, with runtime model discovery.
 
 **Provider:** Kimi (Moonshot AI) (`kimi`)
+
+---
+
+### [stepfun-provider](./stepfun-provider)
+
+[StepFun (阶跃星辰)](https://platform.stepfun.com/) provider for pi — Step 5 / Step 5 Preview / Step 3.7 Flash / Step 3.5 Flash models via the OpenAI-compatible Chat Completions API, with runtime model discovery.
+
+**Provider:** StepFun (阶跃星辰) (`stepfun`)
+
+<details>
+<summary>Models (8)</summary>
+
+| Model | Context | Max Output | Image | Reasoning |
+|-------|---------|------------|-------|-----------|
+| `step-5` | 1.02M | 64K | ✓ | ✓ |
+| `step-5-preview` | 1.02M | 64K | ✓ | ✓ |
+| `step-3.7-flash` | 262K | 33K | ✓ | ✓ |
+| `step-3.5-flash` | 262K | 33K | ✗ | ✓ |
+| `step-3.5-flash-2603` | 262K | 33K | ✗ | ✓ |
+| `step-1o-turbo-vision` | 32K | 8K | ✓ | ✗ |
+| `step-gui` | 262K | 33K | ✓ | ✓ |
+| `step-router-v1` | 262K | 33K | ✗ | ✓ |
+
+</details>
 
 ---
 
