@@ -22,23 +22,27 @@ Collection of pi extensions
 **Provider:** Cloudflare AI Gateway (OpenRouter) (`cloudflare-openrouter`)
 
 <details>
-<summary>Models (13)</summary>
+<summary>Models (17)</summary>
 
 | Model | Context | Max Output | Image | Reasoning |
 |-------|---------|------------|-------|-----------|
-| `anthropic/claude-opus-4.6` | 1M | 128K | ✓ | ✓ |
-| `openai/gpt-5.5` | 1.05M | 128K | ✓ | ✓ |
-| `google/gemini-3.1-pro-preview` | 1.05M | 66K | ✓ | ✓ |
-| `google/gemini-3.5-flash` | 1.05M | 66K | ✓ | ✓ |
-| `moonshotai/kimi-k2.5` | 262K | 256K | ✓ | ✓ |
-| `moonshotai/kimi-k2.6` | 262K | 262K | ✓ | ✓ |
-| `moonshotai/kimi-k2.7-code` | 262K | 262K | ✓ | ✓ |
-| `minimax/minimax-m2.7` | 205K | 197K | ✗ | ✓ |
-| `minimax/minimax-m3` | 1.05M | 512K | ✓ | ✗ |
-| `qwen/qwen3.7-plus` | 1M | 66K | ✓ | ✓ |
-| `qwen/qwen3.7-max` | 1M | 66K | ✗ | ✓ |
-| `z-ai/glm-5.1` | 203K | 66K | ✗ | ✓ |
-| `z-ai/glm-5.2` | 1.05M | 1.05M | ✗ | ✓ |
+| `anthropic/claude-opus-5.5` | 1M | 128K | ✓ | ✓ |
+| `anthropic/claude-sonnet-5.5` | 1M | 128K | ✓ | ✓ |
+| `anthropic/claude-fable-5.2` | 1M | 128K | ✓ | ✓ |
+| `anthropic/claude-haiku-5.5` | 1M | 128K | ✓ | ✓ |
+| `openai/gpt-6.3-astra` | 1.05M | 128K | ✓ | ✓ |
+| `openai/gpt-6.2-sol-pro` | 1.05M | 128K | ✓ | ✓ |
+| `openai/gpt-6-luna-pro` | 1.05M | 128K | ✓ | ✓ |
+| `google/gemini-4-neon` | 1.05M | 944K | ✓ | ✓ |
+| `google/gemini-4-hydrogen` | 1.05M | 944K | ✓ | ✓ |
+| `moonshotai/kimi-k3.1-pro` | 1.05M | 693K | ✓ | ✓ |
+| `moonshotai/kimi-k2.7-code` | 262K | 236K | ✓ | ✓ |
+| `minimax/minimax-m4` | 1.05M | 524K | ✓ | ✓ |
+| `minimax/minimax-m3.1-flash` | 1.05M | 524K | ✓ | ✓ |
+| `qwen/qwen4-max` | 1M | 131K | ✓ | ✓ |
+| `qwen/qwen3.8-flash` | 1M | 131K | ✓ | ✓ |
+| `z-ai/glm-5.4` | 1.05M | 944K | ✓ | ✓ |
+| `z-ai/glm-5.3-flash` | 1.05M | 944K | ✓ | ✓ |
 
 </details>
 
